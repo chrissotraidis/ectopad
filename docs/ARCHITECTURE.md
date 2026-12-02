@@ -85,3 +85,46 @@ Confirm empirically on macOS (Gate 1) and iOS device (Gate 2); see
   informs the Apple app shell, UX, packaging, input, diagnostics, game-data
   handling, testing discipline, and release boundaries only.
 - PrimeDecomp/prime is a research/accuracy reference, not a build dependency.
+
+## Reproducible and game-data-free
+
+```mermaid
+flowchart LR
+    A["EctoPad patch records"] --> B["Pinned Metaforce and dependencies"]
+    B --> C["Native Apple app"]
+    D["Your supported disc image"] --> E["Private on-device validation"]
+    C --> F["EctoPad runtime"]
+    E --> F
+    F --> G["Local gameplay and saves"]
+```
+
+`ref/`, build outputs, disc images, extracted material, saves, logs, and signing
+assets are ignored. [`scripts/audit-ios-package.sh`](../scripts/audit-ios-package.sh)
+rejects game data, private artifacts, credentials, and signing material from the
+local unsigned validation package. Passing that audit proves package hygiene,
+not permission to distribute the binary. Generated IPAs and checksums remain
+ignored until the release gates in
+[`docs/RELEASE_COMPLIANCE.md`](RELEASE_COMPLIANCE.md) are complete.
+
+## Project map
+
+| Path | Purpose |
+|---|---|
+| [`patches/`](../patches/) | Ordered EctoPad changes and rejected-experiment records for the pinned upstream trees |
+| [`scripts/package-ios.sh`](../scripts/package-ios.sh) | Deterministic unsigned local validation package |
+| [`scripts/audit-ios-package.sh`](../scripts/audit-ios-package.sh) | Game-data, signing-material, and package-hygiene audit |
+| [`assets/app-icon/`](../assets/app-icon/) | Original EctoPad icon master, Apple-size derivatives, and provenance |
+| [`scripts/sync-app-icon.sh`](../scripts/sync-app-icon.sh) | Sync the tracked EctoPad icon into the ignored Metaforce build tree |
+| [`scripts/build-macos.sh`](../scripts/build-macos.sh) | Build and verify the native arm64 `EctoPad.app`, its icon, and controller regression target |
+| [`scripts/run-macos.sh`](../scripts/run-macos.sh) | Validate a private supported disc image and launch EctoPad fullscreen |
+| [`docs/BUILDING.md`](BUILDING.md) | Complete build, signing, Simulator, and installation procedure |
+| [`docs/GAME_DATA.md`](GAME_DATA.md) | Supported revision, hashes, and private import design |
+| [`docs/TECH-DEBT.md`](TECH-DEBT.md) | Current physical iPhone/iPad defect queue |
+| [`docs/TESTING.md`](TESTING.md) | Evidence ledger and remaining acceptance checks |
+| [`docs/ARCHITECTURE.md`](ARCHITECTURE.md) | Metaforce, Aurora, Dawn, Metal, input, audio, and storage architecture |
+| [`docs/RELEASE_COMPLIANCE.md`](RELEASE_COMPLIANCE.md) | Public-binary blockers and the exact republication gate |
+| [`docs/LEGAL_AND_PROVENANCE.md`](LEGAL_AND_PROVENANCE.md) | Redistribution and provenance boundary |
+| [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md) | Dependency licenses and notices |
+| [`artifacts/README.md`](../artifacts/README.md) | Why no public IPA is currently tracked |
+| [`scripts/check-release-boundary.sh`](../scripts/check-release-boundary.sh) | Reject accidentally tracked IPAs, checksums, or README download links |
+| `ref/` | Ignored local source/game-data workspace; never published by this repository |

@@ -27,6 +27,83 @@ the `aarch64-apple-ios` target. Release builds should start from a fresh
 build scripts set `ZERO_AR_DATE=1`, and two fresh builds at different paths
 produce byte-identical IPAs and Mac zips.
 
+## Building from your own source copies
+
+Building is unsupported while EctoPad is paused, and no help is offered.
+EctoPad's source mirrors are private, so you need your own copies of the exact
+commits listed in [`docs/DEPENDENCIES.md`](DEPENDENCIES.md): Metaforce
+and the amuse, logvisor, lzokay, jbus and libjpeg-turbo repositories it uses.
+
+You need:
+
+- an Apple Silicon Mac with Xcode and its command-line tools;
+- CMake 3.25 or newer, Ninja, Python 3, and Rust from rustup with the
+  `aarch64-apple-ios` target;
+- an Apple ID configured in Xcode only for physical iPhone/iPad signing;
+- your own legally acquired supported Metroid Prime disc image.
+
+Point the bootstrap at your copies, named `<base>-metaforce.git`,
+`<base>-amuse.git` and so on, and apply EctoPad's changes once:
+
+```sh
+ECTOPAD_SOURCE_BASE=https://example.com/yours/ectopad bash scripts/bootstrap-workspace.sh
+```
+
+It recreates the ignored `ref/metaforce` workspace at the commits listed in
+[`docs/DEPENDENCIES.md`](DEPENDENCIES.md).
+
+### Mac app
+
+Build and verify the native Mac app with:
+
+```sh
+./scripts/build-macos.sh
+```
+
+That produces `EctoPad.app` with the same original EctoPad icon used on iPhone
+and iPad, builds the controller regression target, and runs its five
+slot/reconnect checks. Launch it against your own verified
+Metroid Prime USA Rev 2 disc image with:
+
+```sh
+./scripts/run-macos.sh /path/to/your/game.iso
+```
+
+The launcher verifies the image locally before starting the app. Standard SDL3
+game controllers use the original GameCube input model and can be connected
+before or after launch. The Mac build is currently a source-built development
+app, not a notarized downloadable release. Physical Mac controller coverage is
+still narrower than the software path: reconnect handling is regression-tested,
+but individual controller models and rumble are not broadly certified.
+
+The default keyboard and mouse controls are in the
+[player guide](PLAYER_GUIDE.md#mac-keyboard-and-mouse).
+
+
+### iPhone and iPad
+
+Build the app and an unsigned IPA:
+
+```sh
+bash scripts/build-padmint-ios.sh EctoPad.ipa
+```
+
+The app is written to:
+
+```text
+ref/metaforce/build/ios-default/Binaries/Metaforce.app
+```
+
+Sign it with your own Apple ID (Sideloadly or AltStore do this), or
+sign the source app with your Apple Development identity and install it in
+place with `scripts/sign-install-device.sh`. Never uninstall an existing copy
+merely to update it: doing so can destroy locally imported game data and saves.
+
+The sections below give the exact build, signing, Simulator, and
+save-preserving device procedure. The
+tracked unsigned-package script is for local validation only; see
+[`docs/INSTALL_IPA.md`](INSTALL_IPA.md) before using it.
+
 The sections below are the original August 2026 notes.
 
 ## Prerequisites (macOS)
